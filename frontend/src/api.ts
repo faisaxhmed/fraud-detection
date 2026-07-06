@@ -34,7 +34,7 @@ export interface ReviewResponse {
   trace: ToolCallRecord[];
 }
 
-export const BASE_URL = 'http://127.0.0.1:8000';
+export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000';
 export const API_URL = `${BASE_URL}/predict`;
 export const REVIEW_URL = `${BASE_URL}/review`;
 

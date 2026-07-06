@@ -38,6 +38,15 @@ export function AboutView() {
         those sections fail to load, it likely means that budget is temporarily exhausted, not that something is
         broken. The core prediction and explainability always work independently of this.
       </p>
+
+      <h2 className={styles.sectionTitle}>Limitations</h2>
+      <ul className={styles.list}>
+        <li>
+          The model is tuned for recall over precision, so most "fraud" flags are false positives by design. That's
+          a deliberate tradeoff, not a defect.
+        </li>
+        <li>No production deployment behind a real payment network, and no regulatory approval.</li>
+      </ul>
     </div>
   );
 }

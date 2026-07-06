@@ -19,6 +19,27 @@ The system runs as four connected stages, each independently testable:
 
 Prediction is fast and free; the explanation and decision stages call an LLM and are deliberately separated into their own endpoints (`/narrative`, `/review`) so the core model stays testable at zero cost.
 
+```mermaid
+flowchart TD
+    subgraph Predict
+        A[TransactionForm] --> B["/predict<br/>XGBoost + SHAP"]
+    end
+
+    subgraph Retrieve
+        B --> C["/review endpoint"]
+        C --> D["RAG retrieval, ChromaDB<br/>SHAP-driven query"]
+    end
+
+    subgraph Decide
+        D --> E["Agent loop<br/>lookup_historical_pattern, query_policy, make_decision<br/>5-iteration cap"]
+        E --> F["Audit log, SQLite"]
+    end
+
+    subgraph Display
+        E --> G["Frontend<br/>stamp, SHAP chart, Agent Review"]
+    end
+```
+
 ## Model evaluation
 
 Three imbalance-handling strategies were compared across two model families:
@@ -59,6 +80,27 @@ Three real issues were identified and corrected during development, not assumed 
 - **Frontend**: React, TypeScript, CSS Modules
 - **Audit log**: SQLite
 
+## Running locally
+
+**Backend**
+
+```bash
+cd backend
+pip install -r requirements.txt
+cp .env.example .env          # then add your ANTHROPIC_API_KEY
+uvicorn main:app --reload
+```
+
+**Frontend**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser. The backend must be running for predictions to work. The AI narrative and agent review features require an Anthropic API key — core fraud prediction works without one.
+
 ## Dataset
 
 Trained on the [Credit Card Transactions Fraud Detection Dataset](https://www.kaggle.com/datasets/kartik2112/fraud-detection) on Kaggle, a public synthetic dataset of roughly 1.3 million transactions (0.58% fraud rate), generated using the Sparkov simulation tool. No real financial data is used. City, merchant, and category options in the live demo are limited to what exists in this dataset, roughly 1,000 simulated cardholders, not real-world coverage.
@@ -70,6 +112,14 @@ The compliance narrative and agent review run on a personal, prepaid API budget.
 ## What this isn't
 
 This is a portfolio project demonstrating how ML and GenAI engineering connect, not a production fraud system. It has no connection to real transactions, no regulatory approval, and is not certified for real-world use. See the in-app About page for a plainer explanation of what this demonstrates.
+
+## Limitations
+
+- Dataset scope: ~1,000 simulated cardholders, not real-world city or merchant coverage.
+- No connection to real transactions, banks, or payment networks.
+- Tuned for recall over precision, so most "fraud" flags are false positives by design — a deliberate tradeoff, not a defect.
+- The AI narrative and agent review run on a personal, prepaid API budget and may stop responding if exhausted; core prediction still works regardless.
+- No production deployment behind a real payment network, no regulatory approval.
 
 ## Author
 

@@ -22,4 +22,4 @@ frontend/build/
 frontend/dist/
 
 # RAG vector store
-backend/chroma_db/
+backend/chroma_db/.claude/
